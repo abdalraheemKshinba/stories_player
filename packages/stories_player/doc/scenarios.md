@@ -7,12 +7,21 @@ proves it. A change that breaks a row fails CI.
 |---|---|
 | *(core)* | `test/stories_player_test.dart` |
 | P, G, L, C, D, T | `test/scenarios_test.dart` |
+| Tray | `test/stories_tray_test.dart` |
 | A | `test/audio_scenarios_test.dart` |
 | S | `test/file_story_media_store_test.dart` |
 | F | `test/story_prefetcher_test.dart` |
 | V | `stories_player_video/test/video_session_test.dart` |
 | Lottie | `stories_player_lottie/test/lottie_story_test.dart` |
 | E | `example/tool/audio_e2e.mjs` (real Chrome, web build) |
+
+## Story tray
+
+| id | given | when | then |
+|---|---|---|---|
+| Tray | default cards | the reading direction changes | cards stay 112 × 200 with a 36 dp avatar and an 8 dp top leading inset |
+| Tray | 128 × 217 cards with a bottom leading logo and hidden name | the user taps the logo in LTR or RTL | the ring sits 12 dp from both edges, the name remains accessible and the group opens |
+| Tray | a standalone card with a top right logo | custom padding is applied | the ring respects the specified top and right insets |
 
 ## Playing
 

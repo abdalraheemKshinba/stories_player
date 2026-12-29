@@ -140,7 +140,42 @@ StoriesTray(
 
 Change sizes and colours with `StoriesTrayStyle`, add an "Add story" button
 with `leading`, or build your own row from `StoryCircle` and `StoryCard`.
-Everything mirrors in right-to-left languages.
+The default layout mirrors in right-to-left languages.
+
+### Cards with a bottom logo
+
+Set the logo on `StoryGroup.avatar`. Use the same `StoriesTrayStyle` on a
+tray or a standalone `StoryCard`. This example places a 45 dp ring 12 dp
+from the bottom leading corner and keeps the group name available to
+screen readers and the player.
+
+```dart
+StoriesTray(
+  groups: groups,
+  layout: StoriesTrayLayout.cards,
+  spacing: 16,
+  style: const StoriesTrayStyle(
+    cardSize: Size(128, 217),
+    cardRadius: 24,
+    cardAvatarSize: 40,
+    cardAvatarAlignment: AlignmentDirectional.bottomStart,
+    cardAvatarPadding: EdgeInsets.all(12),
+    ringGap: 0,
+    ringColors: [Color(0xFFFF9D00), Color(0xFFFF3000)],
+    showCardLabel: false,
+  ),
+  onTap: (group) => openPlayer(group.id),
+)
+```
+
+`AlignmentDirectional.bottomStart` puts the logo on the right in Arabic
+and the left in English. Use `Alignment.bottomRight` to keep it on the
+right in both. Padding is measured from the outside of the ring.
+`cardOverlay` controls the decoration over the photo, behind the logo
+and name. Pass `const BoxDecoration()` for an unshaded photo.
+
+In the example app, choose **Cards** and turn on **Large cards with
+bottom logos** to try this layout with a light gradient and border.
 
 ## A real setup
 
@@ -238,7 +273,7 @@ app's data-saver setting.
 * **Behaviour:** `StoriesPlaybackConfig` (durations, seen rule, end of group,
   muted start) and `StoriesGestureConfig` (tap zones, hold, swipes, keyboard).
 * **Tray:** `StoriesTray` with `StoriesTrayLayout.circles` or `cards`, and
-  `StoriesTrayStyle` for sizes and colours.
+  `StoriesTrayStyle` for sizes, colours and logo placement.
 * **Transitions:** `StoryGroupTransition.slide` (default), `cube`, `fade` or
   `none`, or your own.
 

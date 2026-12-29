@@ -15,12 +15,25 @@ enum StoriesTrayLayout {
   /// Round avatars with a ring and the name under them, as on Instagram.
   circles,
 
-  /// Tall 9:16-style cards that show a snapshot of the story, with the
-  /// avatar in the corner and the name at the bottom, as on Facebook.
+  /// Cards with a story snapshot, an avatar and an optional name.
   cards,
 }
 
-/// Sizes and colors of [StoryCircle], [StoryCard] and [StoriesTray].
+const _defaultCardOverlay = BoxDecoration(
+  gradient: LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    stops: [0, 0.22, 0.55, 1],
+    colors: [
+      Color(0x33000000),
+      Color(0x00000000),
+      Color(0x00000000),
+      Color(0x99000000),
+    ],
+  ),
+);
+
+/// Layout and colors of [StoryCircle], [StoryCard] and [StoriesTray].
 ///
 /// Every color left null follows the app's [ColorScheme]. The defaults
 /// follow the big apps: 64 dp circles, and 112 × 200 dp cards with a
@@ -32,7 +45,11 @@ class StoriesTrayStyle {
     this.circleSize = 64,
     this.cardSize = const Size(112, 200),
     this.cardRadius = 12,
+    this.cardOverlay = _defaultCardOverlay,
     this.cardAvatarSize = 36,
+    this.cardAvatarAlignment = AlignmentDirectional.topStart,
+    this.cardAvatarPadding = const EdgeInsets.all(8),
+    this.showCardLabel = true,
     this.ringWidth = 2.5,
     this.ringGap = 2,
     this.ringColors,
@@ -52,8 +69,29 @@ class StoriesTrayStyle {
   /// The corner radius of a [StoryCard].
   final double cardRadius;
 
-  /// The diameter of the avatar in a [StoryCard]'s corner, ring excluded.
+  /// Painted over the snapshot, behind the logo and name. Defaults to
+  /// a gradient that keeps the white name readable. Use an empty
+  /// [BoxDecoration] to leave the snapshot unshaded.
+  final Decoration cardOverlay;
+
+  /// The diameter of the avatar or logo on a [StoryCard], ring excluded.
   final double cardAvatarSize;
+
+  /// Where the avatar and its ring sit inside [cardAvatarPadding].
+  ///
+  /// Defaults to [AlignmentDirectional.topStart], which mirrors in RTL.
+  /// Use [Alignment.bottomCenter] for a logo at the bottom of the card.
+  final AlignmentGeometry cardAvatarAlignment;
+
+  /// Insets from the card edges to the outside of the avatar ring.
+  /// Defaults to 8 logical pixels on each side.
+  final EdgeInsetsGeometry cardAvatarPadding;
+
+  /// Whether to draw the name at the bottom of a [StoryCard].
+  ///
+  /// Set to false to leave room for a bottom-aligned logo. The name
+  /// remains available to screen readers and in the player.
+  final bool showCardLabel;
 
   /// The width of the ring around an avatar.
   final double ringWidth;
@@ -303,8 +341,8 @@ class _StoryCircleLabel extends StatelessWidget {
   }
 }
 
-/// A group as a tall card with a snapshot of its story, the avatar in the
-/// top corner and the name at the bottom, as on Facebook.
+/// A group as a card with a snapshot of its story. By default the avatar
+/// sits in the top leading corner and the name sits at the bottom.
 ///
 /// The snapshot is [cover]; use [StoryCard.coverOf] to pick the one the
 /// player will open on. Without one, the card shows the item's
@@ -371,7 +409,7 @@ class StoryCard extends StatelessWidget {
         scheme.surfaceContainerHighest;
     final cover = this.cover;
     final label = group.label;
-    const inset = 8.0;
+    const labelInset = 8.0;
     return Semantics(
       button: true,
       label: group.semanticLabel ?? label,
@@ -394,37 +432,29 @@ class StoryCard extends StatelessWidget {
                   color: placeholder,
                   priority: StoryFetchPriority.background,
                 ),
-              // Keeps the white name readable over any snapshot.
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [0, 0.22, 0.55, 1],
-                    colors: [
-                      Color(0x33000000),
-                      Color(0x00000000),
-                      Color(0x00000000),
-                      Color(0x99000000),
-                    ],
+              DecoratedBox(decoration: style.cardOverlay),
+              Padding(
+                padding: style.cardAvatarPadding,
+                // Keep the ring circular even on a very narrow card.
+                child: OverflowBox(
+                  alignment: style.cardAvatarAlignment,
+                  minWidth: style.cardAvatarOuterSize,
+                  maxWidth: style.cardAvatarOuterSize,
+                  minHeight: style.cardAvatarOuterSize,
+                  maxHeight: style.cardAvatarOuterSize,
+                  child: _StoryRing(
+                    style: style,
+                    seen: seen,
+                    avatarSize: style.cardAvatarSize,
+                    child: _Avatar(group: group, style: style, store: store),
                   ),
                 ),
               ),
-              PositionedDirectional(
-                top: inset,
-                start: inset,
-                child: _StoryRing(
-                  style: style,
-                  seen: seen,
-                  avatarSize: style.cardAvatarSize,
-                  child: _Avatar(group: group, style: style, store: store),
-                ),
-              ),
-              if (label != null)
+              if (style.showCardLabel && label != null)
                 PositionedDirectional(
-                  start: inset,
-                  end: inset,
-                  bottom: inset,
+                  start: labelInset,
+                  end: labelInset,
+                  bottom: labelInset,
                   child: Text(
                     label,
                     maxLines: 2,

@@ -74,6 +74,7 @@ void main() {
   Future<void> pumpTray(
     WidgetTester tester, {
     required StoriesTrayLayout layout,
+    StoriesTrayStyle style = const StoriesTrayStyle(),
     TextDirection direction = TextDirection.ltr,
     StorySeenTester? isSeen,
     ValueChanged<StoryGroup>? onTap,
@@ -93,6 +94,7 @@ void main() {
                 child: StoriesTray(
                   groups: [shop, _other],
                   layout: layout,
+                  style: style,
                   isSeen: isSeen,
                   leading: leading,
                   store: store,
@@ -145,23 +147,106 @@ void main() {
     expect(cards.map((card) => card.seen), [true, false]);
   });
 
-  testWidgets('the avatar sits in the leading corner (RTL)', (tester) async {
-    await pumpTray(
-      tester,
-      layout: StoriesTrayLayout.cards,
-      direction: TextDirection.rtl,
+  Rect firstAvatar(WidgetTester tester) => tester.getRect(
+    find.descendant(
+      of: find.byType(StoryCard).first,
+      matching: find.byType(ClipOval),
+    ),
+  );
+
+  for (final direction in TextDirection.values) {
+    testWidgets(
+      'default card keeps its top leading inset in ${direction.name}',
+      (tester) async {
+        await pumpTray(
+          tester,
+          layout: StoriesTrayLayout.cards,
+          direction: direction,
+        );
+        final card = tester.getRect(find.byType(StoryCard).first);
+        final avatar = firstAvatar(tester);
+        expect(avatar.size, const Size.square(36));
+        // 8 dp inset, 2.5 dp ring and 2 dp gap.
+        expect(avatar.top - card.top, 12.5);
+        expect(
+          direction == TextDirection.rtl
+              ? card.right - avatar.right
+              : avatar.left - card.left,
+          12.5,
+        );
+      },
     );
-    final card = tester.getRect(find.byType(StoryCard).first);
-    final avatar = tester.getRect(
-      find
-          .descendant(
-            of: find.byType(StoryCard).first,
-            matching: find.byType(ClipOval),
-          )
-          .first,
+
+    testWidgets(
+      'bottom logo mirrors and keeps the card tappable in ${direction.name}',
+      (tester) async {
+        StoryGroup? tapped;
+        await pumpTray(
+          tester,
+          layout: StoriesTrayLayout.cards,
+          direction: direction,
+          onTap: (group) => tapped = group,
+          style: const StoriesTrayStyle(
+            cardSize: Size(128, 217),
+            cardRadius: 24,
+            cardAvatarSize: 40,
+            cardAvatarAlignment: AlignmentDirectional.bottomStart,
+            cardAvatarPadding: EdgeInsetsDirectional.only(
+              start: 12,
+              bottom: 12,
+            ),
+            ringGap: 0,
+            showCardLabel: false,
+          ),
+        );
+        final card = tester.getRect(find.byType(StoryCard).first);
+        final avatar = firstAvatar(tester);
+        expect(card.size, const Size(128, 217));
+        expect(tester.getSize(find.byType(StoriesTray)).height, 217);
+        expect(avatar.size, const Size.square(40));
+        final ring = avatar.inflate(2.5);
+        expect(card.bottom - ring.bottom, 12);
+        expect(
+          direction == TextDirection.rtl
+              ? card.right - ring.right
+              : ring.left - card.left,
+          12,
+        );
+        expect(find.text('Burger Barn'), findsNothing);
+        expect(find.bySemanticsLabel('Burger Barn'), findsOneWidget);
+        await tester.tapAt(avatar.center);
+        expect(tapped, shop);
+      },
     );
-    expect(avatar.center.dx, greaterThan(card.center.dx));
-    expect(avatar.center.dy, lessThan(card.center.dy));
+  }
+
+  testWidgets('a standalone card can place a logo at a physical corner', (
+    tester,
+  ) async {
+    const overlay = BoxDecoration(color: Color(0x22000000));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Center(
+          child: StoryCard(
+            group: shop,
+            store: FakeStoryMediaStore(completeImmediately: true),
+            style: const StoriesTrayStyle(
+              cardOverlay: overlay,
+              cardAvatarAlignment: Alignment.topRight,
+              cardAvatarPadding: EdgeInsets.only(top: 4, right: 10),
+            ),
+          ),
+        ),
+      ),
+    );
+    final card = tester.getRect(find.byType(StoryCard));
+    final ring = firstAvatar(tester).inflate(4.5);
+    expect(ring.topRight, card.topRight + const Offset(-10, 4));
+    final decoration = find.byWidgetPredicate(
+      (widget) => widget is DecoratedBox && widget.decoration == overlay,
+    );
+    expect(tester.getRect(decoration), card);
+    expect(find.text('Burger Barn'), findsOneWidget);
   });
 
   testWidgets('leading comes before the groups', (tester) async {
