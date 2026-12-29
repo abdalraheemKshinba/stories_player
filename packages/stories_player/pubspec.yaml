@@ -2,7 +2,7 @@ name: stories_player
 description: >-
   A fast, RTL-ready stories player for Flutter: segmented progress, tap, hold
   and swipe gestures, prefetch, and a byte-bounded media cache.
-version: 0.1.1
+version: 0.1.2
 repository: https://github.com/abdalraheemKshinba/stories_player/tree/main/packages/stories_player
 issue_tracker: https://github.com/abdalraheemKshinba/stories_player/issues
 topics: [stories, story-viewer, instagram, rtl, video]

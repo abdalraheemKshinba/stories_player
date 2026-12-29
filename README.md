@@ -47,7 +47,7 @@ test that proves it.
 
 ```yaml
 dependencies:
-  stories_player: ^0.1.0
+  stories_player: ^0.1.2
   stories_player_video: ^0.1.0   # only if you show videos
   stories_player_lottie: ^0.1.0  # only if you show Lottie
   stories_player_audio: ^0.1.0   # only if you play music

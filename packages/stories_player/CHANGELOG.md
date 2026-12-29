@@ -1,15 +1,17 @@
-## NEXT
+## 0.1.2
 
-* `StoriesTrayStyle` now accepts `cardAvatarAlignment` and `cardAvatarPadding`
-  to position a logo on a card. Use `showCardLabel` to hide the name and
-  `cardOverlay` to style the snapshot. Existing cards keep their size,
-  top leading avatar, gradient and name.
-
-* The `package:flutter/material.dart` import is deprecated from Flutter 3.47
-  in favour of `package:material_ui`. The import stays, with the deprecation
-  silenced, so the package keeps working from Flutter 3.44 and pub.dev's
-  static analysis passes again. The move to `material_ui` comes with the
-  next minor release, which will raise the minimum Flutter to 3.47.
+* Position a logo on a `StoryCard` with `StoriesTrayStyle.cardAvatarAlignment`
+  and `cardAvatarPadding`. Use `AlignmentDirectional.bottomStart` for a
+  bottom logo that mirrors in right-to-left layouts. Combine these options
+  with the existing `cardSize` and `cardAvatarSize` settings.
+* Set `showCardLabel` to `false` to hide the name on the card while keeping
+  it available to screen readers and the player. Use `cardOverlay` to
+  customise the gradient or border over the snapshot.
+* All changes are opt-in. Trays still default to circles. Cards remain
+  112 × 200 dp with a 36 dp avatar at the top leading corner, an 8 dp
+  inset, the original gradient and the name at the bottom.
+* Keep Flutter 3.44 support while handling the Material import deprecation
+  introduced in Flutter 3.47.
 
 ## 0.1.1
 
