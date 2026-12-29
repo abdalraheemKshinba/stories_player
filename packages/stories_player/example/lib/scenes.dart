@@ -10,7 +10,7 @@ import 'main.dart';
 /// A single feature, opened straight from the URL, for screenshots:
 ///
 /// `?scene=player&group=market&rtl=1&theme=1&zones=1&transition=cube&freeze=2200`
-/// `?scene=home&tray=cards` · `?scene=cube` · `?scene=error`
+/// `?scene=home&tray=cards&logos=1&rtl=1` · `?scene=cube` · `?scene=error`
 class Scene {
   const Scene({
     required this.name,
@@ -43,6 +43,7 @@ class Scene {
         arabic: flag('rtl'),
         customTheme: flag('theme'),
         tapZones: flag('zones'),
+        logoCards: flag('logos'),
         trayLayout: q['tray'] == 'cards'
             ? StoriesTrayLayout.cards
             : StoriesTrayLayout.circles,

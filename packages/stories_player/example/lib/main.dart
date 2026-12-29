@@ -42,6 +42,7 @@ class DemoSettings {
     this.customTheme = false,
     this.tapZones = false,
     this.trayLayout = StoriesTrayLayout.circles,
+    this.logoCards = false,
   });
 
   final bool arabic;
@@ -49,6 +50,7 @@ class DemoSettings {
   final bool customTheme;
   final bool tapZones;
   final StoriesTrayLayout trayLayout;
+  final bool logoCards;
 
   DemoSettings copyWith({
     bool? arabic,
@@ -56,12 +58,14 @@ class DemoSettings {
     bool? customTheme,
     bool? tapZones,
     StoriesTrayLayout? trayLayout,
+    bool? logoCards,
   }) => DemoSettings(
     arabic: arabic ?? this.arabic,
     transition: transition ?? this.transition,
     customTheme: customTheme ?? this.customTheme,
     tapZones: tapZones ?? this.tapZones,
     trayLayout: trayLayout ?? this.trayLayout,
+    logoCards: logoCards ?? this.logoCards,
   );
 
   DemoCopy get copy => arabic ? DemoCopy.arabic : DemoCopy.english;
@@ -74,6 +78,28 @@ const demoTrayStyle = StoriesTrayStyle(
   ringGapColor: Color(0xFFFAF7F5),
   placeholderColor: Color(0xFFEDE7E3),
   labelStyle: TextStyle(fontSize: 12.5, color: Colors.black87),
+);
+
+/// Larger cards with a bottom logo and no visible name.
+const logoCardStyle = StoriesTrayStyle(
+  cardSize: Size(128, 217),
+  cardRadius: 24,
+  cardOverlay: BoxDecoration(
+    borderRadius: BorderRadius.all(Radius.circular(24)),
+    border: Border.fromBorderSide(BorderSide(color: Color(0xFFE7ECF4))),
+    gradient: LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      stops: [0.5622, 0.8906],
+      colors: [Color(0x00FFFFFF), Color(0x33000000)],
+    ),
+  ),
+  cardAvatarSize: 40,
+  cardAvatarAlignment: AlignmentDirectional.bottomStart,
+  cardAvatarPadding: EdgeInsets.all(12),
+  ringGap: 0,
+  ringColors: [Color(0xFFFF9D00), Color(0xFFFF3000)],
+  showCardLabel: false,
 );
 
 /// The custom theme of the "Custom theme" setting.
@@ -160,6 +186,8 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final groups = _groups;
+    final cards = _settings.trayLayout == StoriesTrayLayout.cards;
+    final logoCards = cards && _settings.logoCards;
     final theme = Theme.of(context);
     return Directionality(
       textDirection: _settings.arabic ? TextDirection.rtl : TextDirection.ltr,
@@ -196,7 +224,8 @@ class _HomePageState extends State<HomePage> {
                   horizontal: 16,
                   vertical: 4,
                 ),
-                style: demoTrayStyle,
+                style: logoCards ? logoCardStyle : demoTrayStyle,
+                spacing: logoCards ? 16 : null,
               ),
               const SizedBox(height: 12),
               _Section(
@@ -224,6 +253,13 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ),
                     ),
+                    if (cards)
+                      SwitchListTile(
+                        title: const Text('Large cards with bottom logos'),
+                        value: _settings.logoCards,
+                        onChanged: (value) =>
+                            _update(_settings.copyWith(logoCards: value)),
+                      ),
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: SegmentedButton<StoryGroupTransition>(
